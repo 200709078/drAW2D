@@ -811,8 +811,8 @@ için." awCELL'de araç çubuğu 39 düğmeden 13 düğmeye indirilirken kararla
 **Ortak kurallar** (beş projenin yol haritasında aynı; birinde değişirse ötekiler de güncellenir; ayrıntılı not ve
 gerekçeler `awCELL/docs/yol-haritasi.md`'de):
 
-1. **Taşma menüsü ☰ / ✕:** Sığmayan düğmeler sondan başlayarak ☰ menüsüne geçer; açıkken düğme ✕ olur ("Menüyü aç" /
-   "Menüyü kapat"). "⋯" ve kaydırma okları kullanılmaz; pencere boyutu değişince yeniden hesaplanır. Örnek: awPDF
+1. **Taşma menüsü ☰ / ✕:** Sığmayan düğmeler sondan başlayarak ☰ menüsüne geçer; açıkken düğme ✕ olur ("Menüyü Aç" /
+   "Menüyü Kapat"). "⋯" ve kaydırma okları kullanılmaz; pencere boyutu değişince yeniden hesaplanır. Örnek: awPDF
    `src/ui/toolbar.ts` (`mountOverflowMenu`).
 2. **Kapanma:** ✕, dışarıya dokunma, Esc, Android geri düğmesi, menüden bir iş seçme (art arda seçim yapılan gruplar
    hariç).
@@ -839,6 +839,12 @@ sonra, kullanıcı onayıyla.
 `close.svg`; `more.svg` kaldırıldı). Yeri, içeriği ve davranışı (hangi düğmenin menüye geçtiği, Esc, dışarı dokunuş,
 geri tuşu) değişmedi. `tests/toolbar-overflow.spec.ts` simge ve etiketleri de denetler. Menünün içinin 6. kurala
 (grup başlıkları yerinde açılır) göre düzenlenmesi istenmedi, yapılmadı.
+
+**Eşitleme (2026-12-13, kullanıcı isteği; sonraki sürümlerde yayınlanır):** Beş uygulamada (awCELL, drAW2D, drAW3D, awDOC,
+awPDF) ☰ düğmesinin adı aynı: kapalıyken **"Menüyü Aç"**, açıkken **"Menüyü Kapat"** (ipucu ve ekran okuyucu; önce awCELL
+"Menüyü aç/kapat", drAW2D, drAW3D ve awPDF "Diğer Araçlar" diyordu). Araç çubuğu ve menü düğmelerinin üstüne gelince
+grileşmesi yalnız fareyle olur (`@media (hover: hover)`): dokunmatikte dokunulan düğme gri kalıyordu. drAW'da ☰ hâlâ
+"Diğer Araçlar" (kullanıcı drAW'ı bu eşitlemenin dışında tuttu).
 
 ## Kullanıcı istekleri (2026-11-10): ☰ menüsünün içi, kart görünümü, matematik yazımı, paralelkenar kuralı
 
@@ -974,3 +980,32 @@ bunu not et. kontrol edelim ve düzeltelim daha sonra." Kullanıcı drAW2D'de ay
 
 Kullanıcı: "değişen uygulamaların hepsini github a gönder, yeni versiyon yayınla, play consola da yeni sürümle yükle." GitHub sürümü v0.1.9 (apk, deb, AppImage, exe; imza 84:F7:8D:F0… denetlendi). Play için imzalı AAB ve sürüm notu `~/Belgeler/Play/drAW2D/0.1.9/`; bu oturumda tarayıcı aracı olmadığı için Play Console'a yüklemeyi kullanıcı yapar. Site indirme kayıtları için SQL: `~/Masaüstü/madematik_indirmeler_2026-11-18.sql` (yerel veritabanında iki kez denendi). Web sürümü madematik.com'a bu yayınla yüklenmedi; kullanıcıya soruldu.
 
+
+## Kalemle açıklama çizimi (2026-12-06, kullanıcı isteği; yalnız not — kullanıcı: "not edelim ama uygulamayalım henüz")
+
+Kullanıcı: "drAW2D de bir çizim yaptım diyelim (mesela birim çember). Bir kalem aracı vb bir buton ile bu yaptığım
+çizimin/şeklin üzerine kalemle çizim yaparak anlatabilmem lazım. Bunu nasıl yapabiliriz (undo-redo sistemi, çizimi
+temizle vb)? kodlama yapma."
+
+Öneri (Claude, 2026-12-06):
+
+- **Ayrı kalem katmanı.** Kalem çizgileri geometri nesnesi olmaz: kartlarda görünmez, seçilmez, kesişim/teğet gibi
+  araçlara karışmaz. Düzlem koordinatlarında saklanır; kaydırınca ve yakınlaştırınca şeklin üstünde kalır. Kalınlık ekran
+  pikselinde sabittir. Şekil sonradan değişirse (nokta sürüklenirse) çizgi yerinde kalır: düzlemin üstündeki saydam
+  asetat gibi.
+- **Araçlar:** çubukta yeni "Kalem" grubu: Kalem, Fosforlu Kalem (yarı saydam), Silgi (dokunduğu çizgiyi bütün siler),
+  Kalemi Temizle. Kalem seçiliyken renk ve kalınlık paleti (drAW'daki renkler; tahtada büyük kalınlıklar). Kalem
+  seçiliyken tek parmak/fare/kalem çizer; iki parmak ve fare tekerleği yine yakınlaştırır/kaydırır. Esc ve Android geri
+  tuşu kalemden Taşı'ya döner.
+- **Geri al / yinele:** tek zaman çizelgesi. Her çizgi, her silme ve Kalemi Temizle ayrı birer adım; Geri Al en son ne
+  yapıldıysa (şekil ya da kalem) onu geri alır. Kalem katmanının kendi işlem geçmişi olur, uygulama ikisinin sırasını
+  tutar; geometri belgesinin anlık görüntülerine katılmaz (her çizgide bütün grafiği kopyalamak ve karşılaştırmak
+  gerekmez, geometri kodu ve testleri değişmez). Yeni bir iş iki tarafın da yineleme dalını siler.
+- **Temizle:** mevcut Temizle her şeyi (şekiller + kalem) siler; Kalemi Temizle yalnız kalem çizgilerini. İkisi de tek
+  adımda geri alınır.
+- **Kayıt:** `.drw2` dosyasına isteğe bağlı `ink` alanı (format 1 kalır: eski sürüm dosyayı açar, yalnız kalemi görmez);
+  otomatik kayıt da içerir. PNG/SVG dışa aktarma ve Görüntüyü Kopyala kalemi de içerir.
+- drAW3D'de kamera döndüğü için çizgi ekrana yapışır (kamera dönünce gizlenir ya da silinir); ayrı karar.
+
+Kullanıcıya sorulanlar: çizgi düzleme mi (öneri) yoksa ekrana mı yapışsın; dosyaya kaydedilsin mi (öneri: evet);
+drAW3D'ye de gelsin mi.
