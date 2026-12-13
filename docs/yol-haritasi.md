@@ -1038,3 +1038,5 @@ yalnız Silgi, Kalemi Temizle, Temizle ya da Geri Al kaldırır.
 GitHub sürümü elle başlatılan iş akışıyla (etiketi iş akışı açar); Play'e `play-Android` AAB'si yüklenir. Kullanıcı önce telefonun
 Chrome'unda dev sürümünü denedi ("güzel olmuş"). Ardından kullanıcı drAW3D 0.1.8 ile birlikte her yerde yayınlanmasını istedi
 ("yeni sürümleri her yerde yayınlayalım. maDEMatikte de"): GitHub, Play, madematik.com web sürümü ve Projelerim indirme kayıtları.
+
+**Sonuç (2026-12-13):** GitHub sürümü v0.1.10 yayında; madematik.com/drAW2D/ web sürümü yüklendi; Play üretim (%100, 178 ülke) 110 (0.1.10) kullanıcı onayıyla incelemeye gönderildi; Projelerim indirme kayıtları için SQL `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-13.sql` (yerel veritabanında denendi, canlıya kullanıcı aktarır); .deb `~/Masaüstü/DEBLER/drAW2D_0.1.10_amd64.deb`.
