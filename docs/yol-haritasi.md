@@ -1031,3 +1031,9 @@ yalnız Silgi, Kalemi Temizle, Temizle ya da Geri Al kaldırır.
   düzlem koordinatında, yedi anlamlı basamakla. Bozuk kalem alanı olan dosya açılmaz. Otomatik kayıt da kalemi içerir. PNG, SVG ve
   Görüntüyü Kopyala kalemi de içerir (`src/rendering/ink-painter.ts`).
 - Test: `tests/ink.spec.ts` (fare, dokunmatik, iki parmak, silgi, ortak geçmiş, dosya biçimi, otomatik kayıt).
+
+## Yayın 0.1.10 (2026-12-13, kullanıcı isteği: "yeni sürüm yayınla ve playe yükle")
+
+İçinde: kalemle açıklama çizimi (Kalem grubu), ☰ düğmesinin "Menüyü Aç / Menüyü Kapat" adı ve dokunmatikte gri kalmayan düğmeler.
+GitHub sürümü elle başlatılan iş akışıyla (etiketi iş akışı açar); Play'e `play-Android` AAB'si yüklenir. Kullanıcı önce telefonun
+Chrome'unda dev sürümünü denedi ("güzel olmuş"). Web sürümü madematik.com'a bu yayınla yüklenmedi.
