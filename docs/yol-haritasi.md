@@ -1009,3 +1009,25 @@ temizle vb)? kodlama yapma."
 
 Kullanıcıya sorulanlar: çizgi düzleme mi (öneri) yoksa ekrana mı yapışsın; dosyaya kaydedilsin mi (öneri: evet);
 drAW3D'ye de gelsin mi.
+
+**Kullanıcı kararları (2026-12-13):** "Çizgi düzleme yapışsın"; ".drw2 dosyasına kaydedilsin"; "drAW2D'de denedikten sonra
+drAW3D'ye bakarız". Kullanıcının sorusu: kalem kipi kapanınca çizimler kaybolur mu? Hayır: kalemden çıkınca da görünür kalır,
+yalnız Silgi, Kalemi Temizle, Temizle ya da Geri Al kaldırır.
+
+**Uygulandı (2026-12-13; telefonda ve tahtada deneme bekliyor):**
+- Araç çubuğunda Taşı'dan hemen sonra **Kalem** grubu (dar çubukta ☰'ye en son geçer, telefonda Araçlar'ın başında): Kalem,
+  Fosforlu Kalem, Kalem Silgisi. Kalem araçları seçiliyken çizim alanının sol üstünde renk ve kalınlık çubuğu ve **Kalemi Temizle**
+  (`src/ui/ink-palette.ts`); son seçilen renk ve kalınlık cihazda saklanır (`drAW2D.ink`), dosyaya girmez. Kalem: drAW'ın renkleri
+  (siyah, kırmızı, mavi, yeşil, turuncu, mor), 2 / 4 / 8 px; fosforlu kalem: sarı, yeşil, pembe, mavi, yarı saydam, 12 / 20 / 32 px.
+- Tek parmak, fare ya da kalem çizer; ikinci parmak o çizgiyi bırakır, düzlemi kaydırıp yakınlaştırır; tekerlek yakınlaştırır.
+  Esc ve Android geri tuşu Taşı'ya döner. Silgi üstünden geçtiği çizgiyi bütün siler, şekillere dokunmaz; bir silgi hareketi bir adım.
+- **Geri al / yinele tek zaman çizelgesi:** kalem çizgileri `GeometryDocument`'ın geçmişine girer (`ink`). Öneride "geometri
+  belgesinin anlık görüntülerine katılmaz" denmişti; gerekçe her çizgide bütün grafiği kopyalamamaktı. Uygulamada çizgiler
+  dondurulmuş (değişmez) nesnelerdir; bir adım yalnız değişen tarafı kopyalar, değişmeyen tarafı önceki adımla paylaşır. Böylece
+  ayrı bir sıra defteri gerekmedi, 100 adımlık geçmiş sınırı ikisinde de aynı işler. Geri Al / Yinele / Temizle kalem seçiliyken
+  aracı değiştirmez (çizmeye devam edilir).
+- Temizle şekilleri ve kalemi birlikte, Kalemi Temizle yalnız kalemi siler; ikisi de tek adımda geri alınır. Dosya → Yeni de kalemi siler.
+- `.drw2`'de isteğe bağlı `ink` alanı (`src/document/ink.ts`; biçim 1 kalır, eski sürüm dosyayı açar ve kalemi görmez); noktalar
+  düzlem koordinatında, yedi anlamlı basamakla. Bozuk kalem alanı olan dosya açılmaz. Otomatik kayıt da kalemi içerir. PNG, SVG ve
+  Görüntüyü Kopyala kalemi de içerir (`src/rendering/ink-painter.ts`).
+- Test: `tests/ink.spec.ts` (fare, dokunmatik, iki parmak, silgi, ortak geçmiş, dosya biçimi, otomatik kayıt).

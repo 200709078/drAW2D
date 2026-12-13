@@ -37,10 +37,13 @@ export type ToolAction =
   | 'vectorscale'
   | 'vectordecompose'
   | 'vectorparallelogram'
+  | 'pen'
+  | 'highlighter'
+  | 'inkeraser'
 
 export type ToolGroupId =
   | 'move' | 'point' | 'line' | 'vector' | 'specialLine' | 'polygon' | 'circle'
-  | 'measure' | 'transform' | 'function' | 'slider'
+  | 'measure' | 'transform' | 'function' | 'slider' | 'ink'
 
 export interface ToolGroup {
   id: ToolGroupId
@@ -60,6 +63,8 @@ export interface ToolDefinition {
 /** Toolbar order. A group appears once it has a tool. */
 export const TOOL_GROUPS: readonly ToolGroup[] = [
   { id: 'move', label: 'Taşı' },
+  // Derste sık kullanılır: dar çubukta ☰'ye en son geçsin, telefonda Araçlar'ın başında dursun.
+  { id: 'ink', label: 'Kalem' },
   { id: 'point', label: 'Nokta' },
   { id: 'line', label: 'Doğru' },
   { id: 'vector', label: 'Vektör' },
@@ -75,6 +80,15 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
 /** Every tool, in menu order within its group. The first tool of a group is its default. */
 export const TOOLS: readonly ToolDefinition[] = [
   { action: 'select', group: 'move', label: 'Taşı', icon: 'select.svg', instruction: 'Düzlemi veya nesneyi tutarak kaydırınız.' },
+  {
+    action: 'pen', group: 'ink', label: 'Kalem', icon: 'pen.svg',
+    instruction: 'Şeklin üstüne yazıp çiziniz; iki parmakla kaydırıp yakınlaştırabilirsiniz. Renk ve kalınlık üstteki çubukta.',
+  },
+  {
+    action: 'highlighter', group: 'ink', label: 'Fosforlu Kalem', icon: 'highlighter.svg',
+    instruction: 'Vurgulamak istediğiniz yerin üstünden geçiniz; altındaki şekil görünür kalır.',
+  },
+  { action: 'inkeraser', group: 'ink', label: 'Kalem Silgisi', icon: 'inkeraser.svg', instruction: 'Silmek istediğiniz kalem çizgisinin üstünden geçiniz; şekiller silinmez.' },
   { action: 'point', group: 'point', label: 'Nokta', icon: 'point.svg', instruction: 'Konum seçiniz.' },
   { action: 'intersect', group: 'point', label: 'Kesiştir', icon: 'intersect.svg', instruction: 'İki nesne seçiniz.' },
   { action: 'midpoint', group: 'point', label: 'Orta Nokta', icon: 'midpoint.svg', instruction: 'İki nokta seçiniz.' },
@@ -158,6 +172,9 @@ export const TOOLS: readonly ToolDefinition[] = [
     instruction: 'Bir fonksiyon seçiniz; düşey asimptotlar görünür aralıkta aranır.',
   },
 ]
+
+/** Kalem araçları: geometri araçları gibi nokta seçmez, düzlemin üstüne çizer. */
+export const INK_TOOLS: ReadonlySet<ToolAction> = new Set<ToolAction>(['pen', 'highlighter', 'inkeraser'])
 
 export function toolDefinition(action: ToolAction): ToolDefinition {
   const tool = TOOLS.find(item => item.action === action)

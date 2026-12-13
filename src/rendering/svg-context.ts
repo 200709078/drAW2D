@@ -7,6 +7,7 @@ interface SvgState {
   textAlign: CanvasTextAlign
   textBaseline: CanvasTextBaseline
   globalAlpha: number
+  lineCap: CanvasLineCap
   clip: string | null
 }
 
@@ -29,7 +30,7 @@ function paint(color: string, alpha: number): string {
 export class SvgContext {
   private state: SvgState = {
     strokeStyle: '#000000', fillStyle: '#000000', lineWidth: 1, dash: [], font: '10px sans-serif',
-    textAlign: 'start', textBaseline: 'alphabetic', globalAlpha: 1, clip: null,
+    textAlign: 'start', textBaseline: 'alphabetic', globalAlpha: 1, lineCap: 'butt', clip: null,
   }
   private readonly stack: SvgState[] = []
   private readonly elements: string[] = []
@@ -54,6 +55,10 @@ export class SvgContext {
   set textBaseline(value: CanvasTextBaseline) { this.state.textBaseline = value }
   get globalAlpha(): number { return this.state.globalAlpha }
   set globalAlpha(value: number) { this.state.globalAlpha = value }
+  get lineCap(): CanvasLineCap { return this.state.lineCap }
+  set lineCap(value: CanvasLineCap) { this.state.lineCap = value }
+  /** Joins are always round in the export. */
+  lineJoin: CanvasLineJoin = 'round'
 
   save(): void { this.stack.push({ ...this.state, dash: [...this.state.dash] }) }
   restore(): void { this.state = this.stack.pop() ?? this.state }
@@ -117,7 +122,7 @@ export class SvgContext {
     if (!this.path) return
     const dash = this.state.dash.length ? ` stroke-dasharray="${this.state.dash.map(number).join(' ')}"` : ''
     this.elements.push(`<path d="${this.path}" fill="none" stroke="${paint(this.state.strokeStyle, this.state.globalAlpha)}" `
-      + `stroke-width="${number(this.state.lineWidth)}"${dash} stroke-linejoin="round"${this.clipAttribute()}/>`)
+      + `stroke-width="${number(this.state.lineWidth)}"${dash} stroke-linejoin="round"${this.state.lineCap === 'butt' ? '' : ` stroke-linecap="${this.state.lineCap}"`}${this.clipAttribute()}/>`)
   }
 
   fill(): void {

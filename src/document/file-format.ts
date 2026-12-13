@@ -1,6 +1,7 @@
 import type { ViewSnapshot } from '../app/viewport-state'
 import type { GeometryDocumentObject } from '../geometry/function-types'
 import type { ObjectId } from '../geometry/types'
+import { parseInk, serializeInk, type InkStroke } from './ink'
 
 /** drAW2D documents; the family uses .drw (drAW), .drw2 (drAW2D) and .drw3 (drAW3D). */
 export const FILE_EXTENSION = '.drw2'
@@ -10,6 +11,8 @@ export const DEFAULT_FILE_NAME = `adsız${FILE_EXTENSION}`
 export interface DocumentFile {
   objects: GeometryDocumentObject[]
   view?: ViewSnapshot
+  /** Kalem çizgileri; isteğe bağlı alan, biçim 1 kalır: eski sürüm dosyayı açar, yalnız kalemi görmez. */
+  ink?: readonly InkStroke[]
 }
 
 export type ParseResult = ({ ok: true } & DocumentFile) | { ok: false; error: string }
@@ -46,6 +49,7 @@ export function serializeDocument(file: DocumentFile): string {
   return JSON.stringify({
     app: 'drAW2D', format: FILE_FORMAT, objects: file.objects.map(object => encode(object, true)),
     ...(file.view ? { view: file.view } : {}),
+    ...(file.ink?.length ? { ink: serializeInk(file.ink) } : {}),
   })
 }
 
@@ -73,6 +77,8 @@ export function parseDocument(text: string): ParseResult {
   if (typeof data.format !== 'number' || data.format > FILE_FORMAT) {
     return { ok: false, error: 'Bu belge drAW2D’nin daha yeni bir sürümüyle kaydedilmiş.' }
   }
+  const ink = parseInk(data.ink)
+  if (!ink) return { ok: false, error: 'Belgedeki kalem çizgileri bozuk.' }
   const byId = new Map<ObjectId, Record<string, unknown>>()
   for (const object of data.objects as unknown[]) {
     if (!isRecord(object) || typeof object.type !== 'string' || !OBJECT_TYPES.has(object.type)
@@ -102,7 +108,7 @@ export function parseDocument(text: string): ParseResult {
   for (const object of objects) {
     if (object.type === 'point' && !Array.isArray(object.onOther)) return { ok: false, error: `${object.name ?? 'Nokta'} bozuk.` }
   }
-  return { ok: true, objects, view: viewOf(data.view) }
+  return { ok: true, objects, view: viewOf(data.view), ink }
 }
 
 /** The file name without its folder, for the title and messages. */

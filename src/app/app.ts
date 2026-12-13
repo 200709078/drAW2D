@@ -7,6 +7,7 @@ import { growPointSets } from '../document/point-sets'
 import { recomputeDefinitions, redefineParameter, setParameterRange } from '../document/definitions'
 import { redefineObject } from '../document/redefine'
 import { GeometryDocument } from '../document/geometry-document'
+import { freezeStroke, strokesAt, type InkStroke, type InkTool } from '../document/ink'
 import { createGeometryModels } from '../geometry/models'
 import type { NumericPoint } from '../geometry/primitives'
 import type { ObjectId } from '../geometry/types'
@@ -16,6 +17,7 @@ import { createGridRenderer, drawGridDirect, snapToGrid } from '../rendering/coo
 import { createFrameRenderer, createSceneOrder } from '../rendering/frame-renderer'
 import { createFunctionEvaluator } from '../rendering/function-evaluator'
 import type { DrawingContext, PainterFrame } from '../rendering/painter-types'
+import { paintInk, type InkContext } from '../rendering/ink-painter'
 import { paintDocumentScene } from '../rendering/scene-painter'
 import { SvgContext } from '../rendering/svg-context'
 import { createTransientPainter } from '../rendering/transient-painter'
@@ -30,7 +32,8 @@ import { createAboutPopup } from '../ui/about-popup'
 import { createFileMenu } from '../ui/file-menu'
 import { closePrompt, promptValue } from '../ui/prompt-dialog'
 import { createToast } from '../ui/toast'
-import type { ToolAction } from '../ui/tool-registry'
+import { createInkPalette } from '../ui/ink-palette'
+import { INK_TOOLS, type ToolAction } from '../ui/tool-registry'
 import { HIT_TOLERANCE_PX, hitTest } from './hit-test'
 import { applyStyle, describeCard, editText, setUnitCirclePart, setUnitCircleUnit, styleSpec } from './object-cards'
 import { beginObjectDrag, moveObjectDrag, type ObjectDrag } from './object-drag'
@@ -120,6 +123,7 @@ export function startApp(): void {
   const evaluator = createFunctionEvaluator()
   const showToast = createToast()
   const clearSound = new Audio('sound/clear.mp3')
+  const inkPalette = createInkPalette(required('inkPalette'), { onClear: clearInk })
 
   const createName = (group: ObjectNameGroup) => createObjectName(group, geometry.objects.map(object => object.name))
   const nextId = () => geometry.allocateId()
@@ -157,6 +161,10 @@ export function startApp(): void {
   let aiming: number | null = null
   /** A pinch happened; remaining pointers are ignored until all are lifted. */
   let multiTouch = false
+  /** The pen stroke being drawn, in plane coordinates; it joins the document when the pointer lifts. */
+  let inkStroke: { tool: InkTool; color: string; width: number; points: number[] } | null = null
+  /** An eraser gesture: strokes go as it passes; the strokes before it come back if it is cancelled. */
+  let erasing: { before: readonly InkStroke[] } | null = null
 
   const transform = () => view.transform(surface.width, surface.height)
   const frameRenderer = createFrameRenderer(paint)
@@ -177,6 +185,9 @@ export function startApp(): void {
       traces: traces.frames(geometry.objects),
     }
     paintDocumentScene(frame)
+    // Kalem çizgileri şekillerin üstünde: düzlemin üstündeki saydam asetat.
+    paintInk(ctx! as InkContext, geometry.ink, frame.transform)
+    if (inkStroke) paintInk(ctx! as InkContext, [inkStroke], frame.transform)
     tools.paintPreview(createTransientPainter(frame), cursor)
   }
 
@@ -188,6 +199,7 @@ export function startApp(): void {
       ctx: svg as unknown as DrawingContext, transform: transform(), width: surface.width, height: surface.height,
       activeId: null, objects: sceneOrder.get(geometry.objects), evaluator, traces: traces.frames(geometry.objects),
     })
+    paintInk(svg as unknown as InkContext, geometry.ink, transform())
     return svg.toString()
   }
 
@@ -376,7 +388,8 @@ export function startApp(): void {
     panel.render(entries, geometry.activeId)
     undoButton.disabled = !geometry.canUndo
     redoButton.disabled = !geometry.canRedo
-    clearButton.disabled = geometry.objects.length === 0
+    clearButton.disabled = geometry.objects.length === 0 && geometry.ink.length === 0
+    inkPalette.setClearEnabled(geometry.ink.length > 0)
     frameRenderer.request()
     scheduleAutosave()
   }
@@ -402,6 +415,7 @@ export function startApp(): void {
 
   /** Abandon edits and drafts, deselect and return to the select tool, without repainting. */
   function resetInteraction(): void {
+    cancelInk()
     geometry.cancelEdit()
     geometry.cancelDraft()
     tools.reset()
@@ -416,7 +430,9 @@ export function startApp(): void {
   }
 
   function activateTool(action: ToolAction): void {
+    inkPalette.show(action === 'pen' || action === 'highlighter' ? action : action === 'inkeraser' ? 'eraser' : null)
     if (action === tools.action) return
+    cancelInk()
     commitSlider()
     endDrag()
     geometry.cancelDraft()
@@ -572,6 +588,8 @@ export function startApp(): void {
 
   /** A second pointer turns any single-pointer gesture into a pinch; the first one is abandoned. */
   function beginPinch(): void {
+    // İkinci parmak çizmeyi bırakır; düzlem kaydırılıp yakınlaştırılır.
+    cancelInk()
     if (objectDrag) geometry.cancelEdit()
     endDrag()
     aiming = null
@@ -580,6 +598,58 @@ export function startApp(): void {
     multiTouch = true
     const [first, second] = pointers.values()
     view.beginPinch(first!, second!, transform())
+    refresh()
+  }
+
+  // --- Kalem (2026-12-13) ----------------------------------------------------------
+  function beginInk(pixel: PixelPoint, touch: boolean): void {
+    cursor = null
+    if (tools.action === 'inkeraser') {
+      erasing = { before: geometry.ink }
+      eraseAt(pixel, touch)
+      return
+    }
+    const tool = tools.action as InkTool
+    const { color, width } = inkPalette.style(tool)
+    const current = transform()
+    inkStroke = { tool, color, width, points: [current.pixelToX(pixel.x), current.pixelToY(pixel.y)] }
+    frameRenderer.request()
+  }
+
+  /** Bir pikselden kısa adımlar atlanır: çizgi aynı görünür, dosya küçük kalır. */
+  function addInkPoints(pixels: readonly PixelPoint[]): void {
+    if (!inkStroke) return
+    const current = transform()
+    const { points } = inkStroke
+    for (const pixel of pixels) {
+      const lastX = current.xToPixel(points[points.length - 2]!)
+      const lastY = current.yToPixel(points[points.length - 1]!)
+      if (Math.hypot(pixel.x - lastX, pixel.y - lastY) < 1) continue
+      points.push(current.pixelToX(pixel.x), current.pixelToY(pixel.y))
+    }
+    frameRenderer.request()
+  }
+
+  function eraseAt(pixel: PixelPoint, touch: boolean): void {
+    const hit = strokesAt(geometry.ink, pixel.x, pixel.y, touch ? TOUCH_HIT_TOLERANCE_PX : HIT_TOLERANCE_PX, transform())
+    if (!hit.size) return
+    geometry.ink = geometry.ink.filter(stroke => !hit.has(stroke))
+    refresh()
+  }
+
+  /** A stroke being drawn is dropped; strokes an unfinished eraser gesture took come back. */
+  function cancelInk(): void {
+    if (erasing) geometry.ink = erasing.before
+    inkStroke = null
+    erasing = null
+  }
+
+  /** Kalemi Temizle: yalnız kalem çizgileri; şekiller kalır. Tek adımda geri alınır. */
+  function clearInk(): void {
+    cancelInk()
+    if (!geometry.ink.length) return
+    geometry.ink = []
+    commit()
     refresh()
   }
 
@@ -621,6 +691,21 @@ export function startApp(): void {
     primary = null
     const pixel = canvasPixel(event)
     const touch = isTouch(event)
+    if (inkStroke || erasing) {
+      if (cancelled) {
+        cancelInk()
+      } else {
+        if (inkStroke) {
+          addInkPoints([pixel])
+          geometry.ink = [...geometry.ink, freezeStroke(inkStroke)]
+        }
+        inkStroke = null
+        erasing = null
+        commit()
+      }
+      refresh()
+      return
+    }
     if (sliderDrag) {
       if (cancelled) geometry.cancelEdit()
       else commitSlider()
@@ -680,6 +765,10 @@ export function startApp(): void {
       refresh()
       return
     }
+    if (INK_TOOLS.has(tools.action)) {
+      beginInk(pixel, touch)
+      return
+    }
     const input = pointerInput(pixel, touch)
     cursor = input
     if (tools.action === 'select') {
@@ -708,6 +797,19 @@ export function startApp(): void {
         moveSlider(pixel)
         return
       }
+      if (inkStroke || erasing) {
+        // Hızlı kalem hareketinde tarayıcının birleştirdiği ara noktalar da çizgiye girer.
+        const samples = event.getCoalescedEvents?.() ?? []
+        const pixels = samples.length ? samples.map(sample => canvasPixel(sample)) : [pixel]
+        if (inkStroke) addInkPoints(pixels)
+        else for (const at of pixels) eraseAt(at, touch)
+        return
+      }
+    }
+    if (INK_TOOLS.has(tools.action)) {
+      cursor = null
+      canvas.style.cursor = 'crosshair'
+      return
     }
     const input = pointerInput(pixel, touch)
     cursor = input
@@ -760,22 +862,33 @@ export function startApp(): void {
     if (event.key === 'Escape') cancelInteraction()
   })
 
-  undoButton.addEventListener('click', () => {
+  /** Undo, redo and Temizle end the current gesture; a pen tool stays chosen so drawing goes on. */
+  function endForHistory(): void {
     stopAllAnimations()
+    if (INK_TOOLS.has(tools.action)) {
+      cancelInk()
+      endDrag()
+    } else {
+      resetInteraction()
+    }
+  }
+
+  undoButton.addEventListener('click', () => {
+    endForHistory()
     geometry.undo()
-    resetInteraction()
     refresh()
   })
   redoButton.addEventListener('click', () => {
-    stopAllAnimations()
+    endForHistory()
     geometry.redo()
-    resetInteraction()
     refresh()
   })
   clearButton.addEventListener('click', () => {
-    stopAllAnimations()
-    resetInteraction()
-    if (geometry.clear()) {
+    endForHistory()
+    // Temizle her şeyi siler: şekiller ve kalem; tek adımda geri alınır.
+    const hadInk = geometry.ink.length > 0
+    geometry.ink = []
+    if (geometry.clear() || hadInk) {
       commit()
       clearSound.play().catch(() => undefined)
     }
@@ -789,7 +902,7 @@ export function startApp(): void {
   let autosaved = ''
 
   function documentText(): string {
-    return serializeDocument({ objects: [...geometry.objects], view: { ...view.snapshot } })
+    return serializeDocument({ objects: [...geometry.objects], view: { ...view.snapshot }, ink: geometry.ink })
   }
 
   function autosave(): void {
@@ -841,6 +954,7 @@ export function startApp(): void {
       settle()
       return false
     }
+    geometry.ink = file.ink ?? []
     traces.clear()
     if (file.view) view.restore(file.view)
     fileName = name
@@ -929,7 +1043,9 @@ export function startApp(): void {
     resetInteraction()
     traces.clear()
     // Like Temizle, an undoable step; the next save asks for a new file.
-    if (geometry.clear()) commit()
+    const hadInk = geometry.ink.length > 0
+    geometry.ink = []
+    if (geometry.clear() || hadInk) commit()
     fileName = null
     fileTarget = null
     refresh()
@@ -971,11 +1087,11 @@ export function startApp(): void {
       return
     }
     const parsed = text ? parseDocument(text) : null
-    if (!parsed?.ok || parsed.objects.length === 0) return
+    if (!parsed?.ok || (parsed.objects.length === 0 && !parsed.ink?.length)) return
     try {
-      geometry.reset(parsed.objects)
+      geometry.reset(parsed.objects, parsed.ink)
       if (!resolveLoaded()) throw new Error('Belge kurulamadı.')
-      geometry.reset([...geometry.objects])
+      geometry.reset([...geometry.objects], geometry.ink)
     } catch {
       geometry.reset([])
       return

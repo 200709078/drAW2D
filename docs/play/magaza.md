@@ -72,6 +72,12 @@ drAW2D ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.1.10
+
+<!-- not-0.1.10 -->
+Yeni Kalem grubu: çizimin üstüne kalemle yazıp çizerek anlatın. Kalem, fosforlu kalem ve kalem silgisi; renk ve kalınlık seçimi, Kalemi Temizle. Çizgiler düzleme yapışır, kaydırınca ve yakınlaştırınca şekille gider; Geri Al ile alınır, belgeyle kaydedilir. İki parmakla kaydırıp yakınlaştırmak kalemde de çalışır. Menü düğmesinin adı "Menüyü Aç / Menüyü Kapat" oldu.
+<!-- /not-0.1.10 -->
+
 ### 0.1.9
 
 <!-- not-0.1.9 -->
