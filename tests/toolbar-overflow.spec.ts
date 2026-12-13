@@ -56,8 +56,8 @@ test('☰ menüsünden araç seçilir, işlem çalışır; Esc ve dışarı doku
 
   const button = page.locator('#moreMenuButton')
   const menu = page.locator('#moreMenu')
-  // Kapalıyken ☰ "Diğer Araçlar", açıkken ✕ "Menüyü Kapat".
-  await expect(button).toHaveAttribute('aria-label', 'Diğer Araçlar')
+  // Kapalıyken ☰ "Menüyü Aç", açıkken ✕ "Menüyü Kapat".
+  await expect(button).toHaveAttribute('aria-label', 'Menüyü Aç')
   await expect(button.locator('img')).toHaveAttribute('src', './img/menu.svg')
   await button.tap()
   await expect(menu).toBeVisible()
@@ -81,7 +81,7 @@ test('☰ menüsünden araç seçilir, işlem çalışır; Esc ve dışarı doku
   expect(await page.evaluate(() => window.drAW2DToolbar!.getActiveTool().action)).toBe('rotate')
   // Etkin araç menüdeyse ☰ vurgulanır ve menüde işaretlidir; kapanınca düğme yine ☰.
   await expect(button).toHaveClass(/is-active/)
-  await expect(button).toHaveAttribute('aria-label', 'Diğer Araçlar')
+  await expect(button).toHaveAttribute('aria-label', 'Menüyü Aç')
   await button.tap()
   // Menü yeniden açılınca etkin aracın grubu açık gelir; başlık grubun son aracını gösterir ve işaretlidir.
   await expect(transform).toHaveAttribute('aria-expanded', 'true')
