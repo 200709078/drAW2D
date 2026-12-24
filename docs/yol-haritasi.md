@@ -1041,7 +1041,7 @@ Chrome'unda dev sürümünü denedi ("güzel olmuş"). Ardından kullanıcı drA
 
 **Sonuç (2026-12-13):** GitHub sürümü v0.1.10 yayında; madematik.com/drAW2D/ web sürümü yüklendi; Play üretim (%100, 178 ülke) 110 (0.1.10) kullanıcı onayıyla incelemeye gönderildi; Projelerim indirme kayıtları için SQL `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-13.sql` (yerel veritabanında denendi, canlıya kullanıcı aktarır); .deb `~/Masaüstü/DEBLER/drAW2D_0.1.10_amd64.deb`.
 
-## Yardımdaki komutlar alfabetik sırada (2026-12-24, kullanıcı isteği; öneri, kodlanmadı)
+## Yardımdaki komutlar alfabetik sırada (2026-12-24, kullanıcı isteği; seçenek 1 seçildi, kodlanmadı)
 
 Kullanıcı: "drAW2D-3D de yardım menüsündeki komutlar alfabetik sırada olmalılar." drAW2D ve drAW3D'de birlikte
 yapılacak; kullanıcı açıkça istemeden kodlanmaz.
@@ -1056,6 +1056,8 @@ yapılacak; kullanıcı açıkça istemeden kodlanmaz.
   1. Konular da alfabetik, her konunun içindeki komutlar da alfabetik (önerilen).
   2. Konular bugünkü öğretim sırasında kalır, yalnız konuların içindeki komutlar alfabetik olur.
   3. Konu başlıkları kalkar, bütün komutlar tek alfabetik listede.
+- **Kullanıcı kararı (2026-12-24):** seçenek 1 — "hem konular hem konunun içindeki komutlar alfabetik".
+  Kodlama için kullanıcının ayrıca "uygula" demesi beklenir.
 - **Dikkat:** konular sıralanırsa bugünkü öğretim sırası kaybolur. "Eğimli Doğru: ax + b",
   "(<Apsis>, <Ordinat>)", "Kaydırıcı: ad = değer" gibi komut adı olmayan söz dizimi satırları göründükleri ilk
   sözcüğe göre sıralanır; parantezle başlayanlar en başa düşer (istenirse konunun sonuna alınabilir).
