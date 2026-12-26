@@ -96,6 +96,44 @@ test.describe('dokunmatik ekran', () => {
     const field = (await input(page).boundingBox())!
     expect(field.y + field.height).toBeLessThanOrEqual((await keyboard(page).boundingBox())!.y)
   })
+
+  test('⌫ ← → ⇥ ⏎ çizili simgeyle görünür; ⏎ açık mavi, ⌫ açık kırmızıdır', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('#panelHandle').tap()
+    await input(page).tap()
+    for (const label of ['⌫', '←', '→', '⇥', '⏎']) {
+      const button = key(page, label)
+      await expect(button).toBeVisible()
+      const icon = (await button.locator('svg.math-key-icon').boundingBox())!
+      expect(icon.width).toBeGreaterThanOrEqual(22)
+    }
+    await expect(key(page, '⏎')).toHaveCSS('background-color', 'rgb(219, 234, 254)')
+    await expect(key(page, '⌫')).toHaveCSS('background-color', 'rgb(253, 232, 232)')
+    await expect(key(page, '⏎')).toHaveCSS('color', 'rgb(29, 78, 216)')
+    await expect(key(page, '⌫')).toHaveCSS('color', 'rgb(185, 28, 28)')
+    await key(page, '7').tap()
+    await key(page, '⌫').tap()
+    await expect(input(page)).toHaveValue('')
+  })
+
+  test('Araçlar sekmesinde klavye gizlenir, Cebir’e dönünce yeniden görünür', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('#panelHandle').tap()
+    await input(page).tap()
+    await expect(keyboard(page)).toBeVisible()
+    await page.locator('#tabTools').tap()
+    await expect(keyboard(page)).toBeHidden()
+    await expect(page.locator('#rightWrapper')).not.toHaveClass(/has-keyboard/)
+    await expect(page.locator('#paneltool-circleradius')).toBeVisible()
+    await page.locator('#tabAlgebra').tap()
+    await expect(keyboard(page)).toBeVisible()
+    await expect(page.locator('#rightWrapper')).toHaveClass(/has-keyboard/)
+    // The tools tab of a sheet whose keyboard was closed does not open it.
+    await page.locator('#keyboardToggle').tap()
+    await page.locator('#tabTools').tap()
+    await page.locator('#tabAlgebra').tap()
+    await expect(keyboard(page)).toBeHidden()
+  })
 })
 
 // A smart board whose touch frame acts as a mouse: fine primary pointer, many touch points.

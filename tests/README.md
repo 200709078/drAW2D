@@ -116,7 +116,9 @@ integral taramasını arayüzde denetler.
 `math-keyboard.spec.ts` matematik klavyesini sınar: düğmeyle açma/kapama ve
 `inputmode`, fonksiyon tuşunun imleci parantezin içine koyması ve ⏎ ile gönderme,
 komut şablonunun klavyeden doldurulması (⇥ ve eksik alan uyarısı dahil), ⌫ ve ok
-tuşları, parantez eşleme ve Türkçe harfler; dokunmatik ekranda ilk dokunuşta açılma;
+tuşları, parantez eşleme ve Türkçe harfler; dokunmatik ekranda ilk dokunuşta açılma,
+⌫ ← → ⇥ ⏎ tuşlarının çizili simgeleri ⏎'nin açık mavisi ve ⌫'nin açık kırmızısı, alt panelin Araçlar sekmesinde
+klavyenin gizlenip Cebir'de geri gelmesi;
 ⇧ tuşunun bir harfi, iki kez basılınca bütün harfleri büyük yazması (i → İ, ı → I).
 `curves.spec.ts` kapalı eğri, eğri ve eşitsizlikleri tarayıcı açmadan sınar: x ve y
 içeren denklemin kapalı eğri, `y = f(x)`, `x = c`, `a = 2` ve `r = f(θ)` ayrımı,
@@ -155,8 +157,14 @@ vektör, alan ve asimptot araçları, tuvaldeki kaydırıcının sürüklenmesi 
 grafiğin sürüklenmesi, doğrunun izi, kapalı eğri/eğri/eşitsizlik girişi, otomatik
 kayıt ve Dosya → Yeni, `.drw2` kaydetme/açma (indirme ve dosya seçiciyle) ile PNG ve
 SVG dışa aktarma.
+`equation-line.spec.ts` doğrusal denklemle yazılan doğruyu (`2x+3y-6=0`) sınar: doğrusallığın
+ifadenin biçiminden anlaşılması (`a·x·x`, `x^a`, `xy` doğru değildir), iki gizli noktalı doğru
+ve kartta yazıldığı gibi kalan denklem, yatay/dikey doğrular, (2,3)'ün simetriği, dik/paralel
+doğru, kesişim ve doğrunun yansıması, kaydırıcıyla dikeye geçiş ve tanımsızlık, karttan
+düzenleme, sabit terimi değiştiren sürükleme ve dosyaya kaydedip açma.
 `command-templates.spec.ts` dil tablosunu (her komut adının ayrıştırılması, her yardım
-örneğinin çözümlenmesi, her şablonun kendi komutunu adlandırması) ve girişteki
+örneğinin çözümlenmesi, her şablonun kendi komutunu adlandırması), yardımın Türkçe alfabetik
+sırasını (konular ve her konunun komutları) ve girişteki
 önerileri sınar: komut adı yazınca öneri, Enter/Tab/tıklama ile şablon yerleştirme,
 Tab ile yer tutucular arası geçiş, doldurulmamış yer tutucuyla göndermede uyarı, ok
 tuşları, Esc, aksansız eşleşme, seçili yer tutucuya parantez yazma ve tek harf,

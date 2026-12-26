@@ -14,8 +14,8 @@ import type { FunctionSection, GeometryDocumentObject, Parameter, VectorMeasure 
 import { definitionNames } from './definition'
 import { createObjectName } from './names'
 import {
-  classifyAffineExpression, evaluateNumericExpression, isReservedName, parameterValues, parseCurveExpression,
-  parseFunctionExpression, parseTwoVariableExpression, resolveComposition,
+  classifyAffineExpression, evaluateNumericExpression, isReservedName, linearEquationOf, parameterValues, parseCurveExpression,
+  parseFunctionExpression, parseTwoVariableExpression, resolveComposition, type LinearEquation,
 } from './expressions'
 import type { Command, NumberArgument, PointArgument } from './types'
 import { vectorCombination } from './vector-expressions'
@@ -329,6 +329,19 @@ export function prepareCommand(command: Command, document: readonly GeometryDocu
       if (constraint?.type === 'lineHelper' || constraint?.type === 'midpoint') constraint.ownerId = line.id
     }
     if (!getLineDescriptor(line).status) throw new Error('Doğru tanımlanamadı.')
+    return add(line)
+  }
+
+  /** `2x+3y-6=0` as a line through two hidden points computed from its coefficients; kept as typed. */
+  function equationLine(left: string, right: string, { a, b, c }: LinearEquation): GeometryDocumentObject {
+    const A = helperPoint({ type: 'equationPoint', a, b, c, index: 0 })
+    const B = helperPoint({ type: 'equationPoint', a, b, c, index: 1 })
+    const line: LineWithPoints = new models.mLineWithPoints(A, B)
+    line.equation = { left, right }
+    for (const helper of [A, B]) {
+      const constraint = helper.onOther[0]
+      if (constraint?.type === 'equationPoint') constraint.ownerId = line.id
+    }
     return add(line)
   }
 
@@ -891,6 +904,13 @@ export function prepareCommand(command: Command, document: readonly GeometryDocu
         break
       }
       case 'implicit': {
+        // A linear equation is a line, so everything built on lines (reflection, perpendiculars…) takes it.
+        const linear = linearEquationOf(command.left, command.right, allObjects())
+        if (linear) {
+          active = equationLine(command.left, command.right, linear)
+          definition = command
+          break
+        }
         const func = parseTwoVariableExpression(command.left, command.right, { references: allObjects() })
         active = add({ type: 'implicit', name: context.createName('curve'), id: context.nextId(), func,
           left: command.left, right: command.right, color: options.randomColor(), visibility: true, size: 2, temp: false })

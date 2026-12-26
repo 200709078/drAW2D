@@ -1041,7 +1041,7 @@ Chrome'unda dev sürümünü denedi ("güzel olmuş"). Ardından kullanıcı drA
 
 **Sonuç (2026-12-13):** GitHub sürümü v0.1.10 yayında; madematik.com/drAW2D/ web sürümü yüklendi; Play üretim (%100, 178 ülke) 110 (0.1.10) kullanıcı onayıyla incelemeye gönderildi; Projelerim indirme kayıtları için SQL `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-13.sql` (yerel veritabanında denendi, canlıya kullanıcı aktarır); .deb `~/Masaüstü/DEBLER/drAW2D_0.1.10_amd64.deb`.
 
-## Yardımdaki komutlar alfabetik sırada (2026-12-24, kullanıcı isteği; seçenek 1 seçildi, kodlanmadı)
+## Yardımdaki komutlar alfabetik sırada (2026-12-24, kullanıcı isteği; seçenek 1 seçildi; 2026-12-26 yerelde uygulandı)
 
 Kullanıcı: "drAW2D-3D de yardım menüsündeki komutlar alfabetik sırada olmalılar." drAW2D ve drAW3D'de birlikte
 yapılacak; kullanıcı açıkça istemeden kodlanmaz.
@@ -1061,3 +1061,130 @@ yapılacak; kullanıcı açıkça istemeden kodlanmaz.
 - **Dikkat:** konular sıralanırsa bugünkü öğretim sırası kaybolur. "Eğimli Doğru: ax + b",
   "(<Apsis>, <Ordinat>)", "Kaydırıcı: ad = değer" gibi komut adı olmayan söz dizimi satırları göründükleri ilk
   sözcüğe göre sıralanır; parantezle başlayanlar en başa düşer (istenirse konunun sonuna alınabilir).
+
+## Genel biçimde yazılan doğru: ax + by + c = 0 (2026-12-26, kullanıcı bildirimi; yerelde uygulandı)
+
+Kullanıcı: "drAW2D 2x+3y-6=0 denklemini ne olarak görüyor? (2,3) noktasının bu doğruya göre simetriğini alamıyorum
+da. sanırım doğru olarak görmüyor?"
+
+- **Bugün:** `parser.ts` yalnız `y = …` (x'e göre doğrusalsa `lineWithEquation`) ve `x = sayı` (`verLine`) biçimini
+  doğru sayar; x ve y geçen öteki her denklem, doğrusal olsa da örtük eğri (`implicit`) olur. Yansıt, Dik/Paralel
+  doğru, eğim, uzaklık ve doğru aracı bu türü ayna/doğru olarak kabul etmez: `Yansıt((2,3), eğri1)` noktaya göre
+  simetri sanılır ve "Nokta bulunamadı" hatası verir; araçta eğriye tıklamak bir şey yapmaz.
+- **Şimdilik yol:** `y=-2/3x+2` ya da `Doğru((0,2),(3,0))`; simetrik (−2/13, −3/13). (İlk notta yanlışlıkla (−2/13, 21/13)
+  yazılmıştı; testte düzeltildi.)
+- **Kullanıcı kararı (2026-12-26):** kartta denklem **yazıldığı biçimde** kalır (`2x+3y−6=0`).
+- **Öneri (kaydırıcılı denklemler için; karar bekliyor):** x ve y'ye göre her parametre değerinde doğrusal olan
+  denklem (`classifyAffineExpression` gibi iki değişkenli bir sınıflandırma; `xy`, `x²` girmez) iki gizli,
+  adsız yardımcı noktalı bir doğru (`lineWithPoints`, `ownerId` — Dik/Paralel doğrunun bugünkü yapısı) olur;
+  noktalar denklemden hesaplanır (b ≠ 0: x = 0 ve x = 1'deki noktalar; b = 0: x = −c/a dikeyi). Böylece:
+  - `ax+3y=6` gibi bir denklemde kaydırıcı b'yi sıfırlasa da doğru kaybolmaz, dikeye geçer ve geri döner;
+    yalnız a = b = 0 olunca tanımsız olur (gizlenir, başka tanımsız geometri gibi düzelince geri gelir).
+  - Yansıt, Döndür, Ötele, Dik/Paralel doğru, kesişim, eğim ve uzaklık bugünkü doğru koduyla çalışır.
+  - Kart yazılan metni (`definition`) gösterir; düzenleme de o metinle yapılır.
+  - Sürükleme: yalnız sabit terim değişir, biçim korunur (`2x+3y−6=0` → `2x+3y−8=0`); sabit terimde parametre
+    varsa sürüklenmez.
+  - Seçenekler: (a) bu öneri; (b) `lineWithEquation` yapıp b = 0 olunca doğruyu gizlemek (daha az iş ama kaydırıcı
+    0'a gelince doğru kaybolur); (c) parametreli denklemleri bugünkü gibi örtük eğri bırakmak (tutarsız).
+
+## Matematik klavyesinde daha büyük yazı (2026-12-26, kullanıcı isteği; drAW2D'de yerelde uygulandı)
+
+Kullanıcı: "drAW2D de (gerekiyorsa 3D de) klavyedeki harfler/sayılar bir tık daha büyük olsun. Bunu da uygulamayı
+unutmayalım. Şimdilik not edelim." drAW2D ve drAW3D'de birlikte yapılır (iki klavye aynı kopya).
+
+- **Bugün:** `src/styles/styles.css` `.math-key` 14 px, komut sekmesindeki tuşlar
+  (`.math-keyboard-commands .math-key`) 11 px.
+- **Öneri:** 14 → 16 px, 11 → 12 px; tuş boyu değişmez. Telefonda dar düzende ve tahta kipinde taşma olmadığı
+  denetlenir.
+
+### Uygulama (2026-12-26, kullanıcı: "önerdiğin yol (doğruyu iki gizli noktayla tutmak) uygundur. drAW2D için bunları yerelde uygula.")
+
+Üç iş drAW2D'de yerelde yapıldı; commit'lenmedi, yayınlanmadı.
+
+- **Genel denklemli doğru:** x ve y'ye göre doğrusal denklem iki gizli noktalı doğru olur; kart yazılanı
+  gösterir (kaydırıcı varsa ikinci satırda o anki `ax+by+c = 0`). `a*x+b*y=6`'da b = 0 dikey doğru, a = b = 0
+  tanımsız (∅), kaydırıcı dönünce geri gelir. Yansıt, DikDoğru, ParalelDoğru, Kesiştir, Eğim çalışır.
+  Sürükleme yalnız sabit terimi değiştirir (`2x+3y-6=0` → `2x+3y-8=0`); kaydırıcılı doğru sürüklenmez.
+  Yardımın Doğru konusuna "Genel Denklem: ax + by + c = 0" (`2x+3y-6=0`) eklendi; Eğriler notu "doğrusal
+  olmayan" diyor. Eski dosyalardaki doğrusal kapalı eğriler kapalı eğri olarak açılır (dönüştürülmez).
+- **Yardımda alfabetik sıra:** `language.ts` `helpInOrder` (Türkçe sıralama; konular ve konu içindeki
+  komutlar). İlk açık konu artık "Açı".
+- **Klavye yazısı:** ölçünce panelde bütün tuşların 12 px olduğu görüldü (`#rightWrapper *` kuralı CSS'teki
+  14/11 px'i eziyordu; soru penceresinde ve yardımda 14/11 px idi). Şimdi her yerde tuşlar 16 px, Komutlar
+  sekmesindeki tuşlar 13 px.
+- **Testler:** `tests/equation-line.spec.ts` (10 test) ve yardım sırası testi; tam takım 388 geçti, 2 test
+  (document-integration) yalnız yük altında kırıldı, tek başına geçti. drAW3D'deki klavye ve yardım işi
+  bekliyor.
+
+## Telefon klavyesi hiç açılmasın (2026-12-26, kullanıcı sorusu; öneri, kodlanmadı)
+
+Kullanıcı: "bir de giriş yaparken telefon klavyesinin açılmasını tamamen önleyemez miyiz?"
+
+- **Bugün** (`src/ui/math-keyboard.ts`): dokunmatik ekranda bir alana dokununca matematik klavyesi açılır ve
+  ancak o anda alana `inputmode="none"` konur. Telefon klavyesi üç yoldan yine açılabilir: (1) `inputmode`
+  odaktan sonra konduğu için Android klavyeyi bir an gösterebilir; (2) matematik klavyesi ⌨ ile kapatılınca
+  `inputmode` kalkar ve alan odaktaysa telefon klavyesi açılır; (3) bir alanda kapatılan matematik klavyesi
+  o alana yeniden dokununca açılmaz (`closedOn`), telefon klavyesi açılır.
+- **Öneri:** dokunmatik, fiziksel klavyesiz cihazda (`hover: none` ve `pointer: coarse`) bütün yazı
+  alanlarına sayfa açılırken `inputmode="none"` konsun ve hiç kaldırılmasın; ⌨ yalnız matematik klavyesini
+  açıp kapatsın. Matematik klavyesinde harfler (abc, Türkçe harfler, ⇧) var; giriş, kart düzenleme, soru
+  pencereleri ve yardım araması onunla yapılır. Fiziksel/Bluetooth klavye çalışmaya devam eder; kaydetmede
+  dosya adı Android'in kendi seçicisinde yazılır, etkilenmez.
+- **Dikkat:** telefonun sesle yazma ve klavye önerileri kullanılamaz; uzun basıp yapıştırma tarayıcının
+  menüsüyle çalışır (telefonda denenmeli). drAW3D'nin klavyesi aynı kopya; birlikte yapılabilir.
+
+### Telefonda deneme (2026-12-27; geçici APK `com.madematik.draw2d.deneme` ve telefondaki Chrome)
+
+Kullanıcı: "telefon klavyesini kapatmalı mıyım yoksa böyle kalsın mı? … diğer testleri yap. bunu yaparken
+klavyeyi de kontrol et". Gerçek dokunuşlarla, her adımda Android'in `mInputShown` durumuna bakıldı.
+
+- **Telefon klavyesi açılmadı:** girişe dokununca (1,5 sn izlendi, bir an bile görünmedi; yukarıdaki (1)
+  yolu pratikte yok), komut yazarken, kart düzenlerken (kalem), yardım aramasında, yarıçap soru
+  penceresinde (klavye pencerenin içine geçti, ⏎ Tamam yerine geçti), Android geri tuşunda (matematik
+  klavyesini kapattı; telefon klavyesi açılmadı).
+- **Telefon klavyesi açıldı:** yalnız kullanıcı matematik klavyesini ⌨ ile kapatınca, (2) ve (3) yolları.
+  ⌨ ile yeniden açınca telefon klavyesi kapandı. Chrome'da telefon klavyesi açılınca sayfa yukarı kayar,
+  matematik klavyesi kapalıdır; bu beklenen davranış.
+- **Sonuç / öneri:** telefonun kendi klavyesini Android ayarlarından kapatmaya gerek yok (öbür
+  uygulamaları da etkiler). Uygulamadaki hâl kalabilir: telefon klavyesi yalnız kullanıcı ⌨ ile isteyince
+  gelir (sesle yazma, uzun metin, yapıştırma için bir kaçış yolu). Yukarıdaki "hiç kaldırılmasın" önerisi
+  ancak kullanıcı bu kaçış yolunu da istemezse yapılır.
+- Ayrıca doğrulandı: `2x+3y-6=0` doğru; `Yansıt(A,f)` → A'=(-0.15,-0.23); doğruyu parmakla bir birim aşağı
+  sürükleyince `2x+3y-3 = 0`, A'=(-1.08,-1.62) (-14/13, -21/13); yardım konuları alfabetik (Açı … Yay
+  Ölçüsü), Doğru'da "Genel Denklem" var; telefonda tuş yazısı 16 px, komut düğmeleri 13 px.
+
+## Klavyenin ⌫ ← → ⇥ ⏎ tuşları zor seçiliyor (2026-12-27, kullanıcı bildirimi; (1) ve (2) yerelde uygulandı)
+
+Kullanıcı: "bir de klavyemizdeki enter, sağ -sol yön tuşları ile geri silme tuşları biraz zor seçiliyor sanki?"
+
+- **Ölçüm (telefonda, 392 px genişlik):** bu tuşlar öbürlerinden küçük değil (66×34 px, ⏎ 102×34 px;
+  rakam tuşları 51×34 px). Sorun işaretlerde: ←, →, ⇥ ve ⏎ karakterleri sistem yazı tipinde 16 px'te çok
+  ince ve küçük çiziliyor; ⏎ soluk; gri zemin de onları rakam tuşlarından daha az belirgin gösteriyor.
+  Tuş yüksekliği 34 px, parmak için önerilen 44–48 px'ten az (bütün tuşlarda böyle).
+- **Öneri:** (1) eylem tuşlarının işaretleri büyüsün ve kalınlaşsın (ör. 22 px, koyu renk) ya da karakter
+  yerine küçük SVG simgeler kullanılsın (her yazı tipinde aynı görünür); (2) ⏎ öne çıksın (mavi zemin, beyaz
+  işaret, "Gönder"); (3) istenirse telefonda tuş satırları biraz yükselsin (ör. 40 px). drAW3D'nin klavyesi
+  aynı kopya; birlikte yapılabilir.
+
+## Araçlar sekmesinde açık kalan matematik klavyesi (2026-12-27, telefon denemesinde görüldü; yerelde uygulandı)
+
+Matematik klavyesi açıkken Araçlar sekmesine geçilince (ya da bir soru penceresi kapanınca klavye panele
+dönünce) klavye açık kalıyor ve araç listesinin alt yarısını örtüyor; telefonda denemede aşağıdaki araca
+dokunmak bu yüzden boşa gitti. Öneri: Araçlar sekmesi seçiliyken matematik klavyesi gizlensin, Cebir'e
+dönünce (giriş odaktaysa) yeniden açılsın.
+
+### Uygulama (2026-12-27, kullanıcı: "ikisini de yerelde uygula, telefona kur görelim.")
+
+- `src/ui/math-keyboard.ts`: ⌫ ← → ⇥ ⏎ tuşları karakter yerine çizili SVG simge gösterir (`ACTION_ICONS`,
+  24 px, kalın çizgi, koyu renk); karakter tuşun gizli yazısı olarak kalır (ekran okuyucu, testler). ⏎
+  açık mavi zeminli, mavi simgeli (`is-enter`; seçili sekmeyle aynı renkler — önce koyu mavi zemin, beyaz
+  simgeydi, kullanıcı: "enter tuşunun mavisi çok koyu oldu"). ⌫ açık kırmızı zeminli, kırmızı
+  simgeli (`is-backspace`; kullanıcı: "geri silme tuşuna da hafif bir kırmızılık verebiliriz"). Tuş yüksekliği değişmedi (3. madde istenirse yapılır).
+- `setPaused`: alt panelde Araçlar sekmesi seçilince klavye panelde gizlenir (`is-paused`), panel klavye
+  için büyümez, `isOpen` yanlış olur (Android geri tuşu görünmeyen klavyeyi kapatmaya harcanmaz); Cebir'e
+  dönünce olduğu gibi geri gelir, kapalıysa kapalı kalır. Soru penceresi ve yardım klavyeyi yine alır.
+  `side-panel.ts` `createSidePanel`'in yeni `onTab` geri çağrısıyla `app.ts` bağlar.
+- Testler: `tests/math-keyboard.spec.ts`'e iki test (simgeler ve ⏎ rengi; Araçlar sekmesinde gizlenme).
+  Telefonda (geçici APK) denendi: simgeler belirgin, `3x+4` ← ← ⌫ ile `3+4`, ⏎ gönderdi; Araçlar'da
+  klavye yok, Cebir'de geri geldi; telefon klavyesi hiç açılmadı.
+

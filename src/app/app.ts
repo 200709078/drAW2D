@@ -1147,7 +1147,7 @@ export function startApp(): void {
     commitSlider()
     resetInteraction()
     refresh()
-  })
+  }, tab => mathKeyboard.setPaused(tab === 'tools'))
   const help = createHelpPopup({
     input: commandInput,
     onExample(command) {

@@ -125,6 +125,11 @@ export type PointConstraint =
   }
   /** A hidden point that gives a constructed line its direction; see LineConstruction. */
   | { type: 'lineHelper'; construction: LineConstructionKind; refs: ObjectReference[]; ownerId?: ObjectReference }
+  /**
+   * One of the two hidden points of a line typed as an equation, a·x + b·y + c = 0: the foot of the
+   * perpendicular from O (index 0) and the point one unit along the line from it (index 1).
+   */
+  | { type: 'equationPoint'; a: number; b: number; c: number; index: 0 | 1; ownerId?: ObjectReference }
 
 export type LineConstructionKind = 'perpendicular' | 'parallel' | 'bisector' | 'angleBisector'
 
@@ -185,6 +190,8 @@ export interface LineWithPoints extends GeometryObject<'lineWithPoints'> {
   B: GeometryPoint
   /** Dik/paralel doğru, kenar orta dikmesi or açıortay: B (and for a bisector A) are hidden helpers. */
   construction?: LineConstruction
+  /** A line typed as a linear equation (`2x+3y-6=0`), kept as typed; A and B are its `equationPoint` helpers. */
+  equation?: { left: string; right: string }
 }
 
 export interface Ray extends GeometryObject<'ray'> {

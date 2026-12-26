@@ -25,6 +25,26 @@ export function isLineObject(object: GeometryDocumentObject | null | undefined):
 
 const finite = (point: NumericPoint): NumericPoint | null => Number.isFinite(point.a) && Number.isFinite(point.b) ? point : null
 
+/**
+ * A point of the line a·x + b·y + c = 0: the foot of the perpendicular from O (index 0), or the point
+ * one unit along the line from it (index 1), rightwards, or upwards on a vertical line. Null when
+ * a = b = 0 or a coefficient is not a finite number (a slider made a divisor 0).
+ */
+export function equationLinePoint(a: unknown, b: unknown, c: unknown, index: number): NumericPoint | null {
+  if (typeof a !== 'number' || typeof b !== 'number' || typeof c !== 'number') return null
+  const norm = a * a + b * b
+  if (!(norm > 0) || !Number.isFinite(norm) || !Number.isFinite(c)) return null
+  const foot = { a: -a * c / norm, b: -b * c / norm }
+  if (index === 0) return finite(foot)
+  const length = Math.sqrt(norm)
+  let direction = { a: b / length, b: -a / length }
+  if (direction.a < 0 || (direction.a === 0 && direction.b < 0)) direction = { a: -direction.a, b: -direction.b }
+  // A horizontal or vertical line stays exactly so.
+  if (a === 0) direction = { a: 1, b: 0 }
+  else if (b === 0) direction = { a: 0, b: 1 }
+  return finite({ a: foot.a + direction.a, b: foot.b + direction.b })
+}
+
 /** Where a constructed point is, from the objects it is built on; null while undefined. */
 export function constructedLocation(constraint: PointConstraint, get: Lookup): NumericPoint | null {
   switch (constraint.type) {
@@ -98,6 +118,8 @@ export function constructedLocation(constraint: PointConstraint, get: Lookup): N
       if (!line) return null
       return finite({ a: line.origin.a + constraint.index * line.direction.a, b: line.origin.b + constraint.index * line.direction.b })
     }
+    case 'equationPoint':
+      return equationLinePoint(constraint.a, constraint.b, constraint.c, constraint.index)
     case 'regularVertex': {
       const A = pointOf(get(constraint.firstId))
       const B = pointOf(get(constraint.secondId))

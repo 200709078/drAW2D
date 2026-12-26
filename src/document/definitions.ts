@@ -1,5 +1,5 @@
 import { definitionNames } from '../commands/definition'
-import { evaluateNumericExpression } from '../commands/expressions'
+import { evaluateNumericExpression, linearEquationOf } from '../commands/expressions'
 import type { PreparedCommand } from '../commands/prepare'
 import type { Command, NumberArgument } from '../commands/types'
 import { vectorCombination } from '../commands/vector-expressions'
@@ -113,6 +113,18 @@ function updateInPlace(object: GeometryDocumentObject, definition: Command, obje
       if (point.type !== 'point') continue
       for (const constraint of point.onOther) {
         if (constraint.type === 'vectorSum' && (point === object || constraint.ownerId === object.id)) constraint.terms = combination.terms
+      }
+    }
+    return true
+  }
+  if (object.type === 'lineWithPoints' && object.equation && definition.kind === 'implicit') {
+    // The coefficients go into the hidden points; the line keeps the text as typed.
+    const linear = linearEquationOf(definition.left, definition.right, objects)
+    if (!linear) throw new Error('Denklem doğrusal değil.')
+    object.equation = { left: definition.left, right: definition.right }
+    for (const helper of [object.A, object.B]) {
+      for (const constraint of helper.onOther) {
+        if (constraint.type === 'equationPoint' && constraint.ownerId === object.id) Object.assign(constraint, linear)
       }
     }
     return true

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { COMMAND_NAMES, HELP_TOPICS, LANGUAGE, PLACEHOLDER, commandKind, matchingTemplates } from '../src/commands/language'
+import { COMMAND_NAMES, HELP_TOPICS, LANGUAGE, PLACEHOLDER, commandKind, helpInOrder, matchingTemplates } from '../src/commands/language'
 import { parseCommand } from '../src/commands/parser'
 
 test('dil tablosu: her komut adı ayrıştırılır, her örnek çözümlenir, her şablon bir komuttur', () => {
@@ -21,6 +21,23 @@ test('dil tablosu: her komut adı ayrıştırılır, her örnek çözümlenir, h
   expect(matchingTemplates('teg').map(entry => entry.command)).toEqual(['tangent', 'tangentH', 'tangentX', 'circleTangent'])
   expect(matchingTemplates('çem')).toHaveLength(3)
   expect(matchingTemplates('seq').map(entry => entry.command)).toEqual(['sequence'])
+})
+
+test('yardımda konular ve her konunun komutları Türkçe alfabetik sırada (2026-12-24 kararı)', () => {
+  const order = helpInOrder()
+  const collator = new Intl.Collator('tr', { sensitivity: 'base', numeric: true })
+  const titles = order.map(({ topic }) => topic.title)
+  expect(titles).toEqual([...titles].sort(collator.compare))
+  expect(titles.slice(0, 3)).toEqual(['Açı', 'Bileşke Fonksiyon', 'Çember'])
+  expect(titles.at(-1)).toBe('Yay Ölçüsü')
+  // Every entry is shown once.
+  expect(order.flatMap(({ entries }) => entries)).toHaveLength(LANGUAGE.length)
+  for (const { entries } of order) {
+    const shown = entries.map(entry => entry.syntax || entry.examples[0]!)
+    expect(shown).toEqual([...shown].sort(collator.compare))
+  }
+  const line = order.find(({ topic }) => topic.title === 'Doğru')!.entries.map(entry => entry.syntax)
+  expect(line.slice(0, 3)).toEqual(['Dik Doğru: x = c', 'Doğru(<Nokta>, <Nokta>)', 'Eğimli Doğru: ax + b'])
 })
 
 test.describe('giriş alanı', () => {

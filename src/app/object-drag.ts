@@ -3,7 +3,8 @@ import { angleTowards, unitPoint } from '../geometry/unit-circle'
 import { unitCircleParameter } from './object-cards'
 import { numericPoint, type NumericPoint } from '../geometry/primitives'
 import { isDerivedPoint } from '../document/dependencies'
-import type { GeometryPoint } from '../geometry/types'
+import type { GeometryPoint, LineWithPoints } from '../geometry/types'
+import { linearEquationOf } from '../commands/expressions'
 import { composeExpressions, linearExpression } from '../math/function-algebra'
 
 interface DraggedPoint {
@@ -17,6 +18,7 @@ type DraggedLine =
   | { object: EquationLine; raw: Pick<EquationLine, 'n' | 'func' | 'startX' | 'endX'> }
   | { object: VerticalLine; raw: Pick<VerticalLine, 'x'> }
   | { object: FunctionCurve; raw: Pick<FunctionCurve, 'func' | 'translation'> }
+  | { object: LineWithPoints; raw: { equation: { left: string; right: string }; a: number; b: number; c: number } }
 
 /** A drag that translates a point, or a whole object through its free defining points. */
 export interface ObjectDrag {
@@ -47,6 +49,35 @@ export function translatedExpression(base: string, dx: number, dy: number): stri
   if (dx !== 0) parts.push(dx > 0 ? `x-${dx}` : `x+${-dx}`)
   if (dy !== 0) parts.unshift(dy > 0 ? `x+${dy}` : `x-${-dy}`)
   return parts.length === 1 ? base : composeExpressions(parts)
+}
+
+const PLAIN_NUMBER = /^\s*[+-]?\s*\d+(?:\.\d+)?\s*$/
+/** A constant term at the end of a side: `-6` in `2x+3y-6`. */
+const TRAILING_CONSTANT = /^(.*[^\s*/^(+-])\s*([+-])\s*(\d+(?:\.\d+)?)\s*$/
+
+/** A number without float noise, written as it would be typed. */
+const plain = (value: number) => {
+  const result = Number(value.toPrecision(12))
+  return String(Object.is(result, -0) ? 0 : result)
+}
+
+/**
+ * The equation `left = right` with `shift` taken from its left side, written the way it was typed:
+ * the constant term at the end of the left side changes (`2x+3y-6=0` → `2x+3y-8=0`), or a side
+ * that is only a number, or else the left side gets a constant.
+ */
+export function shiftedEquation(left: string, right: string, shift: number): { left: string; right: string } {
+  if (shift === 0) return { left, right }
+  const term = left.match(TRAILING_CONSTANT)
+  if (term) {
+    const value = Number(`${term[2]}${term[3]}`) - shift
+    const rest = term[1]!.trimEnd()
+    const cleaned = Number(plain(value))
+    return { left: cleaned === 0 ? rest : `${rest}${cleaned > 0 ? '+' : ''}${plain(cleaned)}`, right }
+  }
+  if (PLAIN_NUMBER.test(right)) return { left, right: plain(Number(right.replace(/\s+/g, '')) + shift) }
+  if (PLAIN_NUMBER.test(left)) return { left: plain(Number(left.replace(/\s+/g, '')) - shift), right }
+  return { left: `${left}${shift > 0 ? '-' : '+'}${plain(Math.abs(shift))}`, right }
 }
 
 /** A point that can be moved freely: not computed, not bound to another object, defined. */
@@ -119,6 +150,13 @@ export function beginObjectDrag(object: GeometryDocumentObject, objects: readonl
     const { n, func, startX, endX } = object
     return { cursor, anchor: UNSHIFTED, points: [], line: { object, raw: { n, func, startX, endX } }, precision }
   }
+  // A line typed as an equation moves by changing its constant term.
+  if (object.type === 'lineWithPoints' && object.equation && !object.definition) {
+    const constraint = object.A.onOther.find(item => item.type === 'equationPoint')
+    if (constraint?.type !== 'equationPoint') return null
+    const { a, b, c } = constraint
+    return { cursor, anchor: UNSHIFTED, points: [], line: { object, raw: { equation: object.equation, a, b, c } }, precision }
+  }
   if (object.type === 'verLine' && !object.definition) return { cursor, anchor: UNSHIFTED, points: [], line: { object, raw: { x: object.x } }, precision }
   // A graph of its own (not built on parameters or other functions) moves as f(x − dx) + dy.
   if (object.type === 'function' && !object.definition) {
@@ -174,6 +212,21 @@ export function moveObjectDrag(drag: ObjectDrag, position: NumericPoint, snap?: 
     }
     object.func = translatedExpression(base, offset.dx, offset.dy)
     object.translation = { base, ...offset }
+    return
+  }
+  if (line.object.type === 'lineWithPoints') {
+    const { object, raw } = line as Extract<DraggedLine, { object: LineWithPoints }>
+    // F(x − dx, y − dy) = F(x, y) − (a·dx + b·dy)
+    const shift = home ? 0 : raw.a * rounded(dx, drag.precision) + raw.b * rounded(dy, drag.precision)
+    const equation = shiftedEquation(raw.equation.left, raw.equation.right, Number(shift.toPrecision(12)))
+    const coefficients = equation === raw.equation ? raw : linearEquationOf(equation.left, equation.right, [])
+    if (!coefficients) return
+    object.equation = equation
+    for (const helper of [object.A, object.B]) {
+      for (const constraint of helper.onOther) {
+        if (constraint.type === 'equationPoint') Object.assign(constraint, { a: coefficients.a, b: coefficients.b, c: coefficients.c })
+      }
+    }
     return
   }
   if (line.object.type === 'verLine') {

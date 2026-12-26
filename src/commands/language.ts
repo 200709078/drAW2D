@@ -79,7 +79,7 @@ export interface HelpTopic {
   note?: string
 }
 
-/** Help order. */
+/** The topics' notes; the help window lists the topics alphabetically (`helpInOrder`). */
 export const HELP_TOPICS: readonly HelpTopic[] = [
   { title: 'Nokta' },
   { title: 'Doğru' },
@@ -102,7 +102,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { title: 'Fonksiyon Analizi', note: 'Arama aralığı verilmezse oluşturma anındaki görünür x aralığı kullanılır' },
   { title: 'Fonksiyon İşlemleri', note: 'Kullanılacak fonksiyonların daha önce grafiğinin çizilmesi şartıyla' },
   { title: 'Parçalı Fonksiyon' },
-  { title: 'Eğriler', note: 'Kapalı eğri x ve y içeren bir denklemdir; eğri değişkeni komutta adlandırılır' },
+  { title: 'Eğriler', note: 'Kapalı eğri x ve y içeren, doğrusal olmayan bir denklemdir; eğri değişkeni komutta adlandırılır' },
   { title: 'Eşitsizlik' },
   { title: 'Dönüşümler', note: 'Noktalar, doğrular, vektörler, çemberler, yaylar ve çokgenler dönüştürülebilir' },
   { title: 'Parametre' },
@@ -114,6 +114,7 @@ export const LANGUAGE: readonly LanguageEntry[] = [
   { topic: 'Nokta', syntax: 'OrtaNokta(<Nokta>, <Nokta>)', command: 'midpoint', examples: ['OrtaNokta((0,0),(4,2))', 'OrtaNokta(A,B)'] },
   { topic: 'Doğru', syntax: 'Eğimli Doğru: ax + b', examples: ['2x-3'] },
   { topic: 'Doğru', syntax: 'Dik Doğru: x = c', examples: ['x=2'] },
+  { topic: 'Doğru', syntax: 'Genel Denklem: ax + by + c = 0', examples: ['2x+3y-6=0'] },
   { topic: 'Doğru', syntax: 'Doğru(<Nokta>, <Nokta>)', command: 'line', examples: ['Doğru((-1,0),(1,1))'] },
   { topic: 'Doğru', syntax: 'Kesiştir(<Nesne>, <Nesne>)', command: 'intersect', examples: ['Kesiştir(f,g)'] },
   { topic: 'Doğru', syntax: 'Işın(<Başlangıç Noktası>, <Nokta>)', command: 'ray', examples: ['Işın((0,0),(1,2))'] },
@@ -193,4 +194,20 @@ export function matchingTemplates(prefix: string): LanguageEntry[] {
   const typed = normalizedName(prefix)
   if (!typed) return []
   return LANGUAGE.filter(entry => entry.command && COMMAND_NAMES[entry.command].some(name => normalizedName(name).startsWith(typed)))
+}
+
+const collator = new Intl.Collator('tr', { sensitivity: 'base', numeric: true })
+
+/**
+ * The help window's order (user decision 2026-12-24): topics alphabetically, and in each topic its
+ * entries alphabetically by what they show first, so commands added later fall into place.
+ */
+export function helpInOrder(): { topic: HelpTopic; entries: LanguageEntry[] }[] {
+  const shown = (entry: LanguageEntry) => entry.syntax || entry.examples[0] || ''
+  return [...HELP_TOPICS]
+    .sort((first, second) => collator.compare(first.title, second.title))
+    .map(topic => ({
+      topic,
+      entries: LANGUAGE.filter(entry => entry.topic === topic.title).sort((first, second) => collator.compare(shown(first), shown(second))),
+    }))
 }

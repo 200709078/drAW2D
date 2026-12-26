@@ -378,6 +378,96 @@ export function classifyAffineExpression(expression: string, parameters: Readonl
   return result && Number.isFinite(result.m) && Number.isFinite(result.n) ? result : null
 }
 
+/** a·x + b·y + c */
+export interface LinearEquation { a: number; b: number; c: number }
+
+/**
+ * `left − right` of an equation as a·x + b·y + c, or null when it is not linear in x and y.
+ * Linearity is decided by the shape of the expression, never by the current parameter values,
+ * so that a slider cannot turn the line into a curve: x·y, x², a·x·x and x/y are not linear,
+ * while a·x, x/a and (x+y)/2 are. A parameter may be a divisor; when it makes one 0 the
+ * coefficients are not finite and the line is undefined until the slider moves on.
+ */
+export function classifyLinearEquation(expression: string, parameters: ReadonlyMap<string, number> = new Map()): LinearEquation | null {
+  const node = parse(sourceText(expression))
+  const scope = Object.fromEntries(parameters)
+  const isVariable = (child: MathNode, path: string, parent: MathNode | null) =>
+    math.isSymbolNode(child) && (child.name === 'x' || child.name === 'y') && !(parent && math.isFunctionNode(parent) && path === 'fn')
+  const mentionsVariable = (current: MathNode) => {
+    let found = false
+    current.traverse((child, path, parent) => { if (isVariable(child, path, parent)) found = true })
+    return found
+  }
+  const mentionsParameter = (current: MathNode) => {
+    let found = false
+    current.traverse(child => { if (math.isSymbolNode(child) && parameters.has(child.name)) found = true })
+    return found
+  }
+  const constant = (value: number): LinearEquation => ({ a: 0, b: 0, c: value })
+  const scale = (term: LinearEquation, factor: number): LinearEquation => ({ a: term.a * factor, b: term.b * factor, c: term.c * factor })
+  function linear(current: MathNode): LinearEquation | null {
+    if (math.isParenthesisNode(current)) return linear(current.content)
+    if (math.isSymbolNode(current) && current.name === 'x') return { a: 1, b: 0, c: 0 }
+    if (math.isSymbolNode(current) && current.name === 'y') return { a: 0, b: 1, c: 0 }
+    // A part without x and y keeps the equation linear whatever it is now; undefined (1/a at a = 0) is NaN.
+    if (!mentionsVariable(current)) {
+      try { return constant(finiteReal(current.compile().evaluate({ ...scope }))) } catch { return constant(NaN) }
+    }
+    if (!math.isOperatorNode(current)) return null
+    const [first, second] = current.args as MathNode[]
+    if (current.fn === 'unaryPlus') return linear(first!)
+    if (current.fn === 'unaryMinus') {
+      const term = linear(first!)
+      return term && scale(term, -1)
+    }
+    if (current.args.length !== 2) return null
+    switch (current.fn) {
+      case 'add':
+      case 'subtract': {
+        const left = linear(first!)
+        const right = linear(second!)
+        if (!left || !right) return null
+        const sign = current.fn === 'add' ? 1 : -1
+        return { a: left.a + sign * right.a, b: left.b + sign * right.b, c: left.c + sign * right.c }
+      }
+      case 'multiply': {
+        // Only one factor may hold x or y.
+        if (mentionsVariable(first!) && mentionsVariable(second!)) return null
+        const left = linear(first!)
+        const right = linear(second!)
+        if (!left || !right) return null
+        return mentionsVariable(first!) ? scale(left, right.c) : scale(right, left.c)
+      }
+      case 'divide': {
+        if (mentionsVariable(second!)) return null
+        const left = linear(first!)
+        const right = linear(second!)
+        if (!left || !right) return null
+        return scale(left, 1 / right.c)
+      }
+      case 'pow': {
+        // x^1 stays a line for every slider value only when the exponent is a plain number.
+        if (mentionsVariable(second!) || mentionsParameter(second!)) return null
+        const exponent = linear(second!)
+        if (!exponent) return null
+        if (exponent.c === 1) return linear(first!)
+        return null
+      }
+      default:
+        return null
+    }
+  }
+  const result = linear(node)
+  if (!result || !mentionsVariable(node)) return null
+  return result
+}
+
+/** The equation `left = right` as a line, with the document's parameters; null when it is not linear. */
+export function linearEquationOf(left: string, right: string, objects: readonly GeometryDocumentObject[]): LinearEquation | null {
+  const symbolic = parseTwoVariableExpression(left, right, { references: objects, keepParameters: true })
+  return classifyLinearEquation(symbolic, parameterValues(objects))
+}
+
 /** Resolve each named source before constructing an outer-to-inner composition. */
 export function resolveComposition(expressions: readonly string[], options: ExpressionOptions = {}): { expressions: string[]; expression: string } {
   if (expressions.length > maxNodes) throw new RangeError('Bileşke ifadesi çok karmaşık.')

@@ -11,7 +11,7 @@ import {
   createLineEquation, distanceAB, getAngleMeasure, getCircleDescriptor, getPositiveArcMeasure, numericPoint,
 } from '../geometry/primitives'
 import type {
-  AnalysisKind, Coordinate, GeometryCircle, GeometryPoint, LineConstruction, LineStyle, ObjectId, PointConstraint,
+  AnalysisKind, Coordinate, GeometryCircle, GeometryPoint, LineConstruction, LineStyle, LineWithPoints, ObjectId, PointConstraint,
   Vector,
 } from '../geometry/types'
 import { formatBound, formatDisplayNumber, formatMeasure } from '../math/format-display'
@@ -104,6 +104,26 @@ export function formatLine(m: number, n: number, spacing = ''): string {
   if (intercept === 0) return result
   result += intercept > 0 ? `${spacing}+${spacing}${displayN}` : `${spacing}-${spacing}${displayN.slice(1)}`
   return result
+}
+
+/** a·x + b·y + c = 0 with its current numbers, as `2x+3y-6 = 0`. */
+export function formatGeneralLine(a: number, b: number, c: number): string {
+  let result = ''
+  for (const [coefficient, variable] of [[a, 'x'], [b, 'y'], [c, '']] as const) {
+    const shown = formatDisplayNumber(coefficient)
+    const value = Number(shown)
+    if (value === 0) continue
+    const magnitude = shown.startsWith('-') ? shown.slice(1) : shown
+    const term = variable && Math.abs(value) === 1 ? variable : `${magnitude}${variable}`
+    result += value < 0 ? `-${term}` : result ? `+${term}` : term
+  }
+  return `${result || '0'} = 0`
+}
+
+/** The coefficients a line typed as an equation has now; null for any other line. */
+export function lineEquationCoefficients(line: LineWithPoints): { a: number; b: number; c: number } | null {
+  const constraint = line.A.onOther.find(item => item.type === 'equationPoint')
+  return constraint?.type === 'equationPoint' ? constraint : null
 }
 
 function pair(point: { a: Coordinate; b: Coordinate }): string {
@@ -423,6 +443,15 @@ function describeValues(item: GeometryDocumentObject, context: CardContext): Car
       if (definition?.kind === 'function') return card(`${item.name}: y = ${definition.expression}`, `${item.name}: y = ${formatLine(item.m, item.n)}`)
       return card(`${item.name}: y = ${formatLine(item.m, item.n, ' ')}`)
     case 'lineWithPoints': {
+      if (item.equation) {
+        const input = `${item.name}: ${item.equation.left} = ${item.equation.right}`
+        const defined = numericPoint(item.A) !== null && numericPoint(item.B) !== null
+        if (!defined) return card(input, EMPTY)
+        const coefficients = lineEquationCoefficients(item)
+        // With sliders the value row says the equation the line has now.
+        return card(input, definition && coefficients
+          ? `${item.name}: ${formatGeneralLine(coefficients.a, coefficients.b, coefficients.c)}` : '')
+      }
       const input = item.construction
         ? `${item.name}: ${constructionCall(item.construction, nameOf)}` : `${item.name}: Doğru(${pair(item.A)}, ${pair(item.B)})`
       const A = numericPoint(item.A)
@@ -572,6 +601,7 @@ export function editText(item: GeometryDocumentObject, context: CardContext): st
     case 'lineWithEquation':
       return `${name}: y = ${definition?.kind === 'function' ? definition.expression : formatLine(item.m, item.n, ' ')}`
     case 'lineWithPoints':
+      if (item.equation) return `${name}: ${item.equation.left} = ${item.equation.right}`
       return item.construction ? `${name}: ${constructionCall(item.construction, nameOf)}` : `${name}: Doğru(${item.A.name},${item.B.name})`
     case 'ray':
       return `${name}: Işın(${item.A.name},${item.B.name})`

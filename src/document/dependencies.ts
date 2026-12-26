@@ -27,7 +27,7 @@ export function isDerivedPoint(point: GeometryPoint): boolean {
     || constraint.type === 'rotate' || constraint.type === 'translate' || constraint.type === 'lineHelper'
     || constraint.type === 'intersectLines' || constraint.type === 'circleTangentTouchPoint'
     || constraint.type === 'anchor' || constraint.type === 'regularVertex' || constraint.type === 'vectorSum'
-    || constraint.type === 'vectorComponent')
+    || constraint.type === 'vectorComponent' || constraint.type === 'equationPoint')
 }
 
 function constraintReferences(constraint: PointConstraint): (ObjectId | null | undefined)[] {
@@ -50,6 +50,7 @@ function constraintReferences(constraint: PointConstraint): (ObjectId | null | u
     case 'lineHelper': return [...constraint.refs, constraint.ownerId]
     case 'anchor': return [constraint.objectId, constraint.ownerId]
     case 'regularVertex': return [constraint.firstId, constraint.secondId, constraint.ownerId]
+    case 'equationPoint': return [constraint.ownerId]
   }
 }
 
@@ -181,7 +182,8 @@ export function resolveConstraints(objects: readonly GeometryDocumentObject[]): 
         case 'anchor':
         case 'vectorSum':
         case 'vectorComponent':
-        case 'regularVertex': {
+        case 'regularVertex':
+        case 'equationPoint': {
           const location = constructedLocation(constraint, get)
           if (location) result = { status: true, ...location, distance: 0 }
           break
