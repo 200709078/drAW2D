@@ -1188,3 +1188,10 @@ dönünce (giriş odaktaysa) yeniden açılsın.
   Telefonda (geçici APK) denendi: simgeler belirgin, `3x+4` ← ← ⌫ ile `3+4`, ⏎ gönderdi; Araçlar'da
   klavye yok, Cebir'de geri geldi; telefon klavyesi hiç açılmadı.
 
+## Yayın 0.1.11 (2026-12-27, kullanıcı isteği: "evet gönder. yeni sürüme geçmek için gereken hazırlıkları da yap. sql+dep paketi+aab hazırla. telefonu bağlayınca playde de yayınlarsın.")
+
+İçinde: ax + by + c = 0 biçiminde yazılan doğru, yardımda alfabetik sıra, matematik klavyesinde büyük yazı, çizili
+⌫ ← → ⇥ ⏎ simgeleri (⏎ açık mavi, ⌫ açık kırmızı) ve Araçlar sekmesinde gizlenen klavye. GitHub sürümü elle
+başlatılan iş akışıyla; Play'e `play-Android` AAB'si telefondaki Chrome'dan yüklenir; Projelerim indirme SQL'i ve
+.deb masaüstüne.
+
