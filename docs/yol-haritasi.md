@@ -1195,3 +1195,9 @@ dönünce (giriş odaktaysa) yeniden açılsın.
 başlatılan iş akışıyla; Play'e `play-Android` AAB'si telefondaki Chrome'dan yüklenir; Projelerim indirme SQL'i ve
 .deb masaüstüne.
 
+**Sonuç (2026-12-27):** GitHub sürümü v0.1.11 yayında (iş akışı testleriyle geçti); madematik.com/drAW2D/ web sürümü
+yüklendi (kullanıcı onayıyla); Play üretim (%100, hedeflenen tüm ülkeler) 111 (0.1.11) yüklendi ve kullanıcı onayıyla
+incelemeye gönderildi (not `docs/play/magaza.md`'den; AAB + not `~/Belgeler/Play/drAW2D/0.1.11/`); Projelerim indirme
+SQL'i `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-27_drAW2D-0.1.11.sql` (yerel veritabanında denendi, canlıya
+kullanıcı aktarır); .deb `~/Masaüstü/drAW2D_0.1.11_amd64.deb`, AAB `~/Masaüstü/drAW2D-0.1.11.aab`.
+

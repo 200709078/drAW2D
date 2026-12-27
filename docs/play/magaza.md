@@ -72,6 +72,12 @@ drAW2D ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.1.11
+
+<!-- not-0.1.11 -->
+ax + by + c = 0 biçiminde yazılan denklem artık doğru olarak çizilir: simetri, dikme, paralel, kesişim ve eğim onunla çalışır; kaydırıcılı katsayılar ve sürükleme de. Yardımdaki konular ve komutlar alfabetik sırada. Matematik klavyesinin yazıları büyüdü; silme, yön ve gönder tuşları daha belirgin (gönder mavi, silme kırmızı). Telefonda Araçlar sekmesine geçince klavye araçların önünü kapatmaz.
+<!-- /not-0.1.11 -->
+
 ### 0.1.10
 
 <!-- not-0.1.10 -->
