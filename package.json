@@ -65,9 +65,11 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/@capacitor/**"
     ],
     "asar": true,
+    "afterPack": "scripts/after-pack-linux.cjs",
     "linux": {
       "target": [
         "AppImage",
@@ -85,7 +87,24 @@
       }
     },
     "deb": {
-      "packageCategory": "education"
+      "packageCategory": "education",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libc6"
+      ],
+      "fpm": [
+        "--description",
+        "2B geometri ve fonksiyon çizim uygulaması\ndrAW2D, matematik derslerinde fonksiyon grafiği ve geometri çizimi için\ntasarlanmış bir uygulamadır. Bilgisayarda, tablette, telefonda ve sınıftaki\nakıllı tahtada çalışır.\n\nFonksiyon grafikleri; kök, ekstremum, dönüm noktası, kesişim, türev, teğet,\nbelirli integral ve limit; parçalı fonksiyonlar, kapalı eğriler, eşitsizlik\nbölgeleri, parametrik ve kutupsal eğriler. Nokta, doğru, çokgen, çember,\ndik ve paralel doğru, açıortay, açı, uzaklık ve alan; yansıtma, döndürme,\nöteleme; vektörler; birim çember; kaydırıcılar. Türkçe komutlar, matematik\nklavyesi ve araç çubuğuyla çizilir; PNG ve SVG olarak dışa aktarılır.\n\nReklam yoktur, hesap istemez, hiçbir veri toplamaz. Android sürümü Google\nPlay'de, web sürümü madematik.com/drAW2D adresinde yayındadır.",
+        "build/linux/copyright=/usr/share/doc/draw2d/copyright"
+      ]
     },
     "win": {
       "target": "nsis",
