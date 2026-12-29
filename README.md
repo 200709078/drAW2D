@@ -10,12 +10,27 @@ Web ve masaüstü için **2B geometri ve fonksiyon çizim** uygulaması.
 
 Uygulamanın son sürümü (bağlantılar her zaman en yeni sürümü indirir):
 
-- **Windows 10/11 (64-bit):** [drAW2D-win-x64.exe](https://github.com/200709078/drAW2D/releases/latest/download/drAW2D-win-x64.exe)
 - **Linux DEB (Pardus, Debian, Ubuntu):** [drAW2D-linux-amd64.deb](https://github.com/200709078/drAW2D/releases/latest/download/drAW2D-linux-amd64.deb)
 - **Linux AppImage:** [drAW2D-linux-x86_64.AppImage](https://github.com/200709078/drAW2D/releases/latest/download/drAW2D-linux-x86_64.AppImage)
-- **Android 7.0 ve üstü (telefon, tablet):** [drAW2D-android.apk](https://github.com/200709078/drAW2D/releases/latest/download/drAW2D-android.apk) — Play Store dışından kurulur; Android bir kez "bilinmeyen uygulamaları yükleme" izni ister.
+- **Windows 10/11 (64-bit):** [drAW2D-win-x64.exe](https://github.com/200709078/drAW2D/releases/latest/download/drAW2D-win-x64.exe)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.madematik.draw2d) ya da [drAW2D-android.apk](https://github.com/200709078/drAW2D/releases/latest/download/drAW2D-android.apk)
+- **Web:** [madematik.com/drAW2D](https://madematik.com/drAW2D/) (kurulum gerektirmez)
 
-Bütün sürümler, kurulum adımları ve SHA-256 değerleri: [Releases](https://github.com/200709078/drAW2D/releases).
+Bütün sürümler, sürüm notları ve SHA-256 değerleri: [Releases](https://github.com/200709078/drAW2D/releases).
+
+## Pardus'ta kurulum ve kaldırma
+
+```bash
+sudo apt install ./drAW2D-linux-amd64.deb   # kurar; bağımlılıkları depodan tamamlar
+sudo apt remove draw2d                      # kaldırır
+sudo apt purge draw2d                       # kaldırır, paket ayarlarıyla birlikte
+```
+
+Paketin adı ve komutu `draw2d`; uygulama menüde **Eğitim** altında çıkar. Program `/opt/drAW2D`
+klasörüne kurulur. Yeni sürüm, eskisinin üstüne aynı komutla kurulur.
+
+Ayarlar ve uygulamanın kendi kayıtları (son açılan dosyalar gibi) her kullanıcının `~/.config/drAW2D`
+klasöründe tutulur; paketi kaldırmak bunları silmez. Kaydettiğiniz çizimler (`.drw2`) kaydettiğiniz yerde kalır.
 
 ## Özellikler
 
