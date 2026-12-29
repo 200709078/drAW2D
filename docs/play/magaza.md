@@ -72,6 +72,12 @@ drAW2D ücretsizdir. Öneri ve sorunlar için: destek@madematik.com
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.1.12
+
+<!-- not-0.1.12 -->
+Bilgisayar sürümünün Linux (Pardus) kurulum paketi Debian kurallarına uyduruldu, uygulama dosyalarının izinleri düzeltildi. Telefonda görünen bir değişiklik yok.
+<!-- /not-0.1.12 -->
+
 ### 0.1.11
 
 <!-- not-0.1.11 -->

@@ -1229,3 +1229,18 @@ incelemeye gönderildi (not `docs/play/magaza.md`'den; AAB + not `~/Belgeler/Pla
 SQL'i `~/Masaüstü/madematik_projelerim_indirmeler_2026-12-27_drAW2D-0.1.11.sql` (yerel veritabanında denendi, canlıya
 kullanıcı aktarır); .deb `~/Masaüstü/drAW2D_0.1.11_amd64.deb`, AAB `~/Masaüstü/drAW2D-0.1.11.aab`.
 
+## Pardus Yazılım Merkezi başvurusu (2026-12-29)
+
+Kullanıcı: "evet hazırla, sürümleri de çıkar. her yerde de yayınla. her birinin pardusa gönderme mesajlarını da hazırla
+göreyim. benden onay almadan pardusa gönderme." drAW'ın başvurusu 2026-12-29'da webden gönderildi (ayrıntılar drAW'ın
+yol haritasında); bu uygulamanınki hazır, **kullanıcı onayı olmadan gönderilmez.**
+
+- README: indirme bağlantıları (Google Play, web dahil) ve "Pardus'ta kurulum ve kaldırma" bölümü eklendi.
+- Paket: drAW2D 0.1.12 çıktı (GitHub, web, USB, Play incelemede, Projelerim SQL'i). GitHub deb'inde izinler 0755/0644, Türkçe açıklama, telif dosyası var; lintian'da yalnız
+  `dir-or-file-in-opt` ve `embedded-library` kaldı (kullanıcı kararıyla kalıyor).
+- Kaldırma denemesi (bu bilgisayarda): `apt remove draw2d` ve `apt purge draw2d` programı, komutu ve menü kaydını siler;
+  `~/.config/drAW2D` yerinde kalır; son sürüm temiz kuruldu, yazılabilir dosya yok, `.desktop` geçerli.
+- Öneri formu (apps.pardus.org.tr/suggestapp, webden): Uygulama Adı drAW2D; Web Sitesi madematik.com; Adınız Adem VAROL;
+  E-Posta ademvarol@madematik.com (telefon formda yok, yazılmaz). "Neden" taslağı (462 karakter, sınır 500;
+  drAW'ın onaylanan metniyle aynı kalıpta, kullanıcıya gösterilecek):
+  "drAW2D, ücretsiz ve açık kaynaklı (MIT) bir 2B geometri ve fonksiyon çizim uygulamasıdır; nokta, doğru, çember ve çokgen gibi geometrik yapılar, dönüşümler, fonksiyon ve eğri çizimi, türev, integral ve limit komutları, Türkçe komutlar ve matematik klavyesi gibi özellikler sunar. Reklam ve veri toplama yoktur. Android sürümü Google Play'de, web sürümü madematik.com/drAW2D adresinde yayınlanmıştır. Kaynak kodu ve deb paketi: https://github.com/200709078/drAW2D"
